@@ -36,7 +36,7 @@ iframe{display:block;height:0;min-width:0}
 }
 </style>
 <main>
-<header><strong><span class="logo"><i></i><i></i><i></i><i></i></span>LetLetMe</strong><small>架子鼓练习室　/　02 首</small></header>
+<header><strong><span class="logo"><i></i><i></i><i></i><i></i></span>LetLetMe</strong><small>架子鼓练习室　/　04 首</small></header>
 <h1>我的鼓谱</h1>
 <div class="grid">
 <a href="#chuanqi"><article>
@@ -45,13 +45,19 @@ iframe{display:block;height:0;min-width:0}
 <a href="#yongqing"><article>
 <div class="cover" style="--bg:#bb482b;--ink:#ffe2ae"><b>02 / CHORUS</b><div class="disc"></div><h2>用情</h2></div>
 <div class="info"><div class="line">副歌选段<span>56 BPM · 00:39</span></div><p>3＋3＋2 重音 · 手脚六连音 · 倚音</p><div class="action">打开动态谱<span>▶</span></div></div></article></a>
+<a href="#jieyue"><article>
+<div class="cover" style="--bg:#394974;--ink:#ffdc92"><b>03 / SOLO</b><div class="disc"></div><h2>借月</h2></div>
+<div class="info"><div class="line">人声与吉他独奏<span>75 BPM · 00:58</span></div><p>密集移鼓 · 停鼓留白 · 错位重音</p><div class="action">打开动态谱<span>▶</span></div></div></article></a>
+<a href="#tianheihei"><article>
+<div class="cover" style="--bg:#753c59;--ink:#ffd7ca"><b>04 / OUTRO</b><div class="disc"></div><h2>天黑黑尾奏</h2></div>
+<div class="info"><div class="line">尾奏选段<span>57 BPM · 00:55</span></div><p>军鼓双击 · 手脚交替 · 底鼓加密</p><div class="action">打开动态谱<span>▶</span></div></div></article></a>
 </div>
 <footer>默认整曲循环，每遍间隔 3 秒。点「整曲循环」可切换为循环本节或单次播放。</footer>
 </main>
 <section id="player" hidden><nav><a href="#library">‹　返回曲库</a><b></b></nav></section>
 <script>
-const songs={"chuanqi": "./chuanqi.html?v=efd81cf5e90e", "yongqing": "./yongqing.html?v=2091bed63786"}
-const titles={"chuanqi": "传奇", "yongqing": "用情"}
+const songs={"chuanqi": "./chuanqi.html?v=efd81cf5e90e", "yongqing": "./yongqing.html?v=2091bed63786", "jieyue": "./jieyue.html?v=1c8751dd10aa", "tianheihei": "./tianheihei.html?v=e8bdba886460"}
+const titles={"chuanqi": "传奇", "yongqing": "用情", "jieyue": "借月", "tianheihei": "天黑黑尾奏"}
 const player=document.querySelector('#player')
 function route(){
  const key=location.hash.slice(1)
