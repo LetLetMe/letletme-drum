@@ -111,7 +111,7 @@ h1{flex-wrap:wrap;overflow-wrap:anywhere}
 <article>
  <div id="controls">
   <div class="row">
-   <button id="play" class="primary">▶ 播放</button><button id="home">回到开头</button><button id="loop" aria-pressed="false">循环本节</button>
+   <button id="play" class="primary">▶ 播放</button><button id="home">回到开头</button><select id="loop" aria-label="播放方式"><option value="song">整曲循环 · 3秒</option><option value="bar">循环本节</option><option value="once">单次播放</option></select>
    <select id="mode" aria-label="音源"><option>原声</option><option>合成示范</option><option>原声＋示范</option></select>
    <select id="speed" aria-label="速度"><option value=".5">0.5× 慢练</option><option value=".75">0.75× 慢练</option><option value="1" selected>1× 原速</option></select>
    <span id="tm"></span>
@@ -361,13 +361,36 @@ function kit(){
  for(let i=0;i<ch.length;i++)ch[i]=.88*Math.tanh(ch[i]*1.45)
  return buf
 }
-function stop(){sources.forEach(s=>s.stop());sources=[]}
-function start(v){
- stop();anchor=v;when=ctx.currentTime+.018;playing=true;$('play').textContent='Ⅱ 暂停'
+let repeatAt=0
+function stop(){
+ repeatAt=0
+ sources.forEach(s=>s.stop())
+ sources=[]
+}
+function start(v,at=ctx.currentTime+.018){
+ stop();anchor=v;when=at;playing=true;$('play').textContent='Ⅱ 暂停'
  buffers.forEach((b,i)=>{if($('mode').selectedIndex===1-i)return
  let s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=$('mode').selectedIndex===2?(i?.8:.55):.9;s.connect(g).connect(ctx.destination)
  if(looping){s.loopStart=starts[bar];s.loopEnd=starts[bar+1];s.loop=true}
- s.start(when,v);sources.push(s)})
+ s.start(when,v)
+ if(!looping)s.stop(when+(end-v)/rate)
+ sources.push(s)})
+}
+function countdown(deadline){
+ start(0,deadline)
+ repeatAt=deadline
+ show(0)
+ window.scrollTo(0,0)
+ updateCount()
+}
+function updateCount(){
+ const left=Math.ceil(repeatAt-ctx.currentTime)
+ if(left>0){
+  $('play').textContent='Ⅱ '+left+' 秒'
+  return
+ }
+ repeatAt=0
+ $('play').textContent='Ⅱ 暂停'
 }
 function pause(v){stop();playing=false;anchor=v;$('play').textContent='▶ 播放';show(v)}
 function jump(v,scroll=true){
@@ -400,9 +423,19 @@ $('score').onclick=e=>{
  if(hit)jump(Number(hit.dataset.time),false)
 }
 $('play').onclick=toggle;$('home').onclick=()=>jump(0)
-$('loop').onclick=()=>{let v=normal(now());looping=!looping;$('loop').setAttribute('aria-pressed',looping);jump(v>=end?starts[bar]:v)}
+$('loop').onchange=()=>{
+ const v=normal(now())
+ looping=$('loop').value==='bar'
+ if(repeatAt&&$('loop').value==='once'){pause(0);return}
+ jump(v>=end?starts[bar]:v)
+}
 $('pos').oninput=e=>jump(+e.target.value)
-$('mode').onchange=$('speed').onchange=()=>{let v=normal(now());rate=+$('speed').value;jump(v)}
+$('mode').onchange=$('speed').onchange=()=>{
+ const v=normal(now())
+ rate=+$('speed').value
+ if(repeatAt)countdown(repeatAt)
+ else jump(v)
+}
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='SELECT'){e.preventDefault();if(!e.repeat)toggle()}})
 for(const btn of document.querySelectorAll('[data-jump]'))btn.onclick=()=>{
  const [m,b]=btn.dataset.jump.split(',').map(Number)
@@ -410,7 +443,16 @@ for(const btn of document.querySelectorAll('[data-jump]'))btn.onclick=()=>{
  jump(t-.075)
  if(!playing)toggle()
 }
-function paint(){if(playing){let v=normal(now());if(v>=end)pause(end);else show(v)}requestAnimationFrame(paint)}
+function paint(){
+ if(playing){
+  if(repeatAt)updateCount()
+  const v=normal(now())
+  if(v<end)show(v)
+  else if($('loop').value==='song')countdown(Math.max(ctx.currentTime,when+(end-anchor)/rate+3))
+  else pause(end)
+ }
+ requestAnimationFrame(paint)
+}
 narrow.addEventListener('change',()=>{
  const v=normal(now())
  layout()
