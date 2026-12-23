@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>随机加花 · LetLetMe</title>
+<link rel="stylesheet" href="./fills/style.css">
+<main>
+  <header>
+    <a href="./index.html"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3 2 10l7 7M2 10h16" fill="none" stroke="currentColor" stroke-width="2"/></svg>返回首页</a>
+    <strong>LetLetMe</strong>
+  </header>
+  <div class="heading">
+    <h1>随机加花</h1>
+    <div class="actions">
+      <button id="print"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>打印</button>
+      <button id="shuffle" aria-keyshortcuts="Space"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3c5 0 7 14 12 14h3m-4-4 4 4-4 4M3 19h3q2 0 4-4m4-6q2-4 4-4h3m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>随机换一组<kbd>空格</kbd></button>
+    </div>
+  </div>
+  <div id="legend" aria-label="鼓件图例"></div>
+  <div id="sheet"></div>
+  <footer>R 右手　 L 左手　 K 底鼓　 ·　同一符干同时击打　 ·　括号表示轻击</footer>
+  <span class="sr" role="status"></span>
+</main>
+<script src="./fills/phrases.js"></script>
+<script src="./fills/generator.js"></script>
+<script src="./fills/score.js"></script>
+<script src="./fills/page.js"></script>
+</html>
