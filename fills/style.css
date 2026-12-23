@@ -1,0 +1,85 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#172c2e;font:16px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{width:min(93%,1190px);margin:auto;padding:26px 0}
+header,.heading,.actions,button,a,#legend,#legend span,.label{display:flex;align-items:center}
+header,.heading{justify-content:space-between}
+header{padding-bottom:15px;border-bottom:1px solid #ccd2ca;color:#164d47}
+header strong{font-size:18px;letter-spacing:1px}
+a{min-height:40px;gap:9px;color:inherit;text-decoration:none;font-weight:600}
+.heading{margin:26px 0 18px;flex-wrap:wrap;gap:10px}
+h1{font-size:clamp(30px,4vw,46px);margin:0;letter-spacing:-1px}
+.actions{gap:10px}
+button{gap:9px;border:1px solid #c7d3ca;border-radius:26px;color:#164d47;padding:0 20px;height:48px;font:inherit;font-weight:600;background:white;cursor:pointer}
+button:hover{border-color:#164d47}
+#shuffle{background:#164d47;color:white;border:0}
+#shuffle:hover{background:#21665d}
+#shuffle svg{color:#e2f79b}
+kbd{font:12px system-ui;border:1px solid #ffffff60;border-radius:5px;padding:1px 5px}
+:focus-visible{outline:3px solid #bb482b;outline-offset:3px}
+#legend{justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:0 5px;margin-bottom:16px;line-height:1}
+#legend span{white-space:nowrap;gap:5px;color:#3c5553;font-size:14px}
+#legend svg{width:31px;height:46px;color:#172c2e}
+#sheet{background:white;border:1px solid #dfe2d9;border-radius:20px}
+article{display:grid;grid-template-columns:205px minmax(0,1fr);align-items:center;gap:18px;padding:16px 24px;break-inside:avoid}
+article+article{border-top:1px solid #e0e7e1}
+.label{gap:10px}
+.label b{font:600 14px ui-monospace,monospace;letter-spacing:.5px;color:#164d47;background:#e2f79b;border-radius:6px;padding:5px 7px}
+h2{margin:0;font-size:18px;line-height:1.4}
+.detail{font-size:14px;font-weight:600;color:#21665d;margin:10px 0 4px}
+small,footer{color:#536966;font-size:14px}
+.score{min-width:0;color:#102322}
+.system{display:block;max-width:100%;height:auto}
+.system text{fill:currentColor;font-family:system-ui,sans-serif}
+.system .limb{font:600 13px ui-monospace,monospace}
+.system .count{font-size:13px;fill:#207767;font-weight:750}
+.tuple{font-size:13px;font-weight:bold;font-style:italic}
+.meter{font-size:23px;font-weight:850}
+footer{text-align:center;margin-top:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media screen and (max-width:1000px){
+  article{grid-template-columns:1fr;gap:10px;padding:15px 18px}
+  .meta{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}
+  .detail{margin:0}small{margin-left:auto}
+  #legend{display:grid;grid-template-columns:repeat(5,auto);gap:2px 6px}
+}
+@media screen and (max-width:660px){
+  main{width:96%;padding:10px 0}
+  header{padding:0 6px 8px;font-size:14px}
+  .heading{margin:16px 5px 12px}
+  .actions{gap:6px}
+  button{height:44px;font-size:14px;padding:0 12px;gap:5px}
+  kbd,#print svg{display:none}
+  #legend{gap:3px 0;margin-bottom:12px}
+  #legend svg{width:23px;height:34px}
+  #legend span{font-size:11px;gap:2px}
+  article{padding:14px 9px;gap:7px}
+  .meta{gap:5px 9px}
+  .label{gap:7px}
+  h2{font-size:16px}
+  .detail,small{font-size:12px}
+  .label b{font-size:12px;padding:4px 6px}
+  footer{font-size:12px}
+}
+@media screen and (max-width:380px){
+  h1{font-size:25px}
+  #shuffle svg{display:none}
+  #legend{grid-template-columns:repeat(4,auto)}
+}
+@page{size:A4 portrait;margin:8mm}
+@media print{
+  body{background:white;color:black}
+  main{width:100%;padding:0}
+  header,.actions,footer,.sr{display:none}
+  .heading{margin:0;height:9mm}
+  h1{font-size:17pt}
+  #legend{gap:0;margin:0;height:11mm}
+  #legend span{font-size:8pt;gap:2px}
+  #legend svg{width:6mm;height:10mm}
+  #sheet{border:0}
+  article{grid-template-columns:39mm minmax(0,1fr);padding:0;height:25.5mm;gap:1mm}
+  .label{gap:1.4mm}
+  h2{font-size:9pt}
+  .label b{background:none;padding:0;font-size:9pt}
+  small,.detail{font-size:7.5pt;margin:1mm 0 0}
+  .system{width:100%;height:25mm}
+}
