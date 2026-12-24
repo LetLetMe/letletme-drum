@@ -120,6 +120,20 @@ const FillBook = (() => {
     const beats = pattern.split(' ').map(word => word.split('/'))
     return { id: (i+1)+'-'+(j+1), type:i+1, title, style, route, group, beats, length:beats.length }
   }))
-  return {phrases,sticking,paths,responses}
+  // One cell per sixteenth. A dot occupies a cell, a unison never adds one.
+  // Uppercase is assigned only after composition, at each group boundary.
+  const cells = {
+    2:['rl','rk','lk','r.'],
+    3:['rlk','rlk','rkl','rll','rkk','r.k','rl.'],
+    4:['rlkk','rlkk','rlrk','rllk','rklk','r.lk','rl.k','rlk.'],
+    5:['rlrkk','rllkk','rlkrl','rlrlk','rl.kr','rlk.l','rlr.k'],
+    6:['rlrlkk','rlkrlk','rllrlk','rlkkrl','rlk.rl','rl.rlk','rlrk.k'],
+    8:['rlrkrlkk','rlrlrlkk','rlkk.rlk','rlk.rl.k']
+  }
+  const forms = ['5533','664','556','33334','3346','3436','4336','4444','88','3634','5353']
+  const grouped = forms.map((group,i)=>({
+    id:'groups-'+group,route:['问答','下行','回转','双击'][i%4],length:4,group
+  }))
+  return {phrases,sticking,paths,responses,cells,grouped}
 })()
 if (typeof module !== 'undefined') module.exports = FillBook

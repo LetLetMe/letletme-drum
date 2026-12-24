@@ -14,11 +14,12 @@ function render() {
 function refresh() {
   exercises=Fills.generate(Math.random,exercises)
   sheet.innerHTML=exercises.map((f,i)=>{
-    const [title,detail]=Fills.describe(f)
+    const [title,detail,voicing]=Fills.describe(f)
     return `<article>
       <div class="meta">
         <div class="label"><b>${String(i+1).padStart(2,'0')}</b><h2>${title}</h2></div>
         <div class="detail">${detail}</div>
+        ${voicing?'<div class="voicing">'+voicing+'</div>':''}
         <small>${f.length} 拍 · 第 ${f.start} 拍起</small>
       </div>
       <div class="score"></div>

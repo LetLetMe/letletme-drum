@@ -81,21 +81,46 @@ const FillScore = (F => {
           else if(!before) out+=`<path d="M${stem} ${y-1}q12 7 6 16q1-8-6-11Z" fill="currentColor"/>`
         }
         if(e.accent) out+=`<path class="accent" d="M${x-6} 13l13 3.5-13 3.5" stroke="currentColor" stroke-width="1.8" fill="none"/>`
-        out+=text(x,124,hits.map(h=>h.limb).join(''),'limb')
+        const sticking=text(x,124,hits.map(h=>h.limb).join(''),'limb')
+        out+=hits.length>1?'<g class="unison">'+sticking+'</g>':sticking
       }
       out+='</g>'
     }
     return out
   }
+  // Group bands use a separate row. Keep the beat beams and the triplet
+  // brackets independent from the groups of sixteenths.
+  function bands(group,start,stop,from,to) {
+    let slot=0,out=''
+    const x=i=>from+(i-start)*(to-from)/(stop-start)
+    for(const size of [...group].map(Number)) {
+      const end=slot+size
+      if (slot<stop && end>start) {
+        const left=x(Math.max(start,slot))+2,right=x(Math.min(stop,end))-2
+        const label=slot<start?'续':size+'格'
+        out+='<g class="group-band" data-group-start="'+slot+'">'+
+          line(left,12,right,12,1.2,'#538e82')+
+          (slot>=start?line(left,7,left,13,2,'#21665d'):'')+
+          text((left+right)/2,9,label,'span-label')+'</g>'
+      }
+      slot=end
+    }
+    return out
+  }
+
   function systems(f,available,print=false) {
     // Break only between beats. Reserve enough space for parentheses and flags.
-    const beats=f.words.map((word,i)=>({i,points:f.events.filter(e=>e.beat===i),min:Math.max(78,word.length*23)}))
+    const beats=f.words.map((word,i)=>{
+      const points=f.events.filter(e=>e.beat===i)
+      const cell=f.group||points.some(e=>e.hits.length>=3)?29:25
+      return {i,points,min:Math.max(78,word.length*cell)}
+    })
     const inset=49
     const lines=[[]]
     let used=inset
     const limit=print?900:Math.max(available,240)
     for (const b of beats) {
-      if (used+b.min>limit) {lines.push([]); used=inset}
+      if (lines.at(-1).length && used+b.min>limit) {lines.push([]); used=inset}
       lines.at(-1).push(b)
       used+=b.min
     }
@@ -110,6 +135,8 @@ const FillScore = (F => {
       for(const x of [10,17]) out+=line(x,top+10,x,top+30,3.8)
       if (!j) out+=text(34,top+18,'4','meter')+text(34,top+38,'4','meter')
       let x=j?25:inset
+      const first=row[0].i*4
+      const ribbon=f.group?bands(f.group,first,first+row.length*4,x,end):''
       const free=end-x-min
       for(const b of row) {
         const w=b.min+free/row.length
@@ -118,6 +145,7 @@ const FillScore = (F => {
         x+=w
       }
       if (j===lines.length-1) out+=line(end,top,end,top+40,1.8)
+      if(f.group) out=ribbon+'<g transform="translate(0 7) scale(1 .95)">'+out+'</g>'
       return `<svg class="system" role="img" aria-label="${f.title}，第 ${f.start+row[0].i} 拍起，${row.length} 拍" viewBox="0 0 ${width} 146" width="${width}" height="146">${out}</svg>`
     }).join('')
   }
