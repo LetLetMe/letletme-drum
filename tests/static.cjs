@@ -27,7 +27,7 @@ function context(width) {
   globals.window=globals
   return vm.createContext(globals)
 }
-const scripts=html=>[...html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)].map(([,src,code])=>src?read(src):code)
+const scripts=html=>[...html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)].map(([,src,code])=>src?read(src.split('?')[0]):code)
 const songs={chuanqi:11,yongqing:9,jieyue:18,tianheihei:14,duo:18,jiuzhangji:29,geiwoyigeliyouwangji:15}
 for (const width of [320,390,834,1194,1440]) {
   const h=context(width)
@@ -58,6 +58,8 @@ for (const width of [320,390,834,1194,1440]) {
   const svg=()=>el('#sheet').querySelectorAll('.score').map(e=>e.innerHTML)
   const first=svg()
   assert.equal(first.length,10)
+  assert.ok(first.filter(s=>s.includes('class="unison"')).length>=8)
+  assert.equal(first.filter(s=>s.includes('class="group-band"')).length,2)
   el('#shuffle').onclick()
   const second=svg()
   assert.notDeepEqual(first,second)
