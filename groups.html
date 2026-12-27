@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>音组手法 · LetLetMe</title>
 <link rel="stylesheet" href="./fills/style.css?v=ad2ab6f">
+<link rel="stylesheet" href="./fills/practice.css?v=3">
 <style>
 main{max-width:1040px}
 .intro{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:25px 0 20px}
@@ -56,7 +57,7 @@ main{max-width:1040px}
 }
 </style>
 <main>
-  <header><a href="./index.html">‹　返回首页</a><a href="./fills.html">随机加花　›</a></header>
+  <header><a href="./index.html">‹　返回首页</a><nav><a href="./combine.html">音组组合</a><a href="./fills.html">随机加花　›</a></nav></header>
   <div class="intro">
     <h1>音组手法</h1>
     <div class="key">
@@ -71,23 +72,34 @@ main{max-width:1040px}
       <div aria-live="polite"><h2 id="name"></h2><div id="count"></div></div>
       <button id="another">换一条</button>
     </div>
+    <div class="toolbar">
+      <button id="change-voice">换配器</button>
+      <button id="change-accent">换重音</button>
+      <button id="change-division">换细分</button>
+      <button id="original">恢复原版</button>
+    </div>
+    <div id="state" role="status"></div>
     <div id="staff"></div>
     <div class="hint">
       <div id="tip"></div>
-      每格一个十六分音符，只强调组首。绿色横线标出音组，谱下的数字标出拍子。
+      绿色横线标出音组，谱下数字标出拍子。只强调有重音记号的落点，双击的第二下保持轻巧。
     </div>
+    <div id="legend"></div>
   </section>
 </main>
 <script src="./fills/phrases.js?v=ad2ab6f"></script>
-<script src="./fills/generator.js?v=ad2ab6f"></script>
-<script src="./fills/score.js?v=groups1"></script>
+<script src="./fills/generator.js?v=practice3"></script>
+<script src="./fills/score.js?v=practice3"></script>
 <script src="./fills/stickings.js?v=2"></script>
+<script src="./fills/training.js?v=3"></script>
 <script>
-const {patterns,kind,tokens,study}=Stickings
+const {patterns,kind,tokens}=Stickings
 const find=id=>document.getElementById(id)
 const sizes=find('sizes'),choices=find('choices'),staff=find('staff')
 const color=code=>tokens(code).map(t=>t.length>1||t==='B'?'<em>'+t+'</em>':t).join('')
-let current,printing=false
+let current,printing=false,state
+const defaultState=()=>({division:4,accent:0,voice:0})
+find('legend').innerHTML=FillScore.legend()
 function draw(){
   staff.innerHTML=FillScore.systems(current,staff.clientWidth,printing)
 }
@@ -105,16 +117,33 @@ function tip(code){
   }
   return '左右手都打军鼓，K 单独踩底鼓。留意下一组的第一下落在哪一拍。'
 }
+function update(code){
+  const {division,accent,voice}=state
+  current=Training.study(code,division,accent,voice)
+  const n=tokens(code).length
+  find('count').textContent=n+' 音组 × '+current.repeats+' 遍'+(current.rest?' · 末尾休 '+current.rest+' 格':'')
+  const names={4:'十六分',6:'六连音',8:'三十二分'}
+  const kit=kind(code)==='手脚齐击'&&voice?'高桶与踩镲':Training.voices[voice]
+  find('state').textContent=kit+'　·　每组第 '+(accent+1)+' 格重音　·　'+names[division]
+  find('tip').textContent=!voice?tip(code):
+    kind(code)==='手脚齐击'?'括号内的手打踩镲并同时踩底鼓。该手的其他击打留在军鼓，另一只手打高桶。':
+    (kind(code)==='双手齐击'?'B 时左手打靠左的鼓，右手打靠右的鼓。':'')+'按谱面位置移鼓，同手双击留在同一鼓面。'
+  draw()
+}
 function select(code){
-  current=study(code)
+  state=defaultState()
   for(const button of choices.querySelectorAll('button'))
     button.setAttribute('aria-pressed',String(button.value===code))
   find('name').innerHTML=color(code)
-  const n=tokens(code).length
-  find('count').textContent=n+' 音组 × '+current.repeats+' 遍'+(current.rest?' · 末尾休 '+current.rest+' 格':'')
-  find('tip').textContent=tip(code)
-  draw()
+  update(code)
 }
+for(const field of ['voice','division','accent']){
+  find('change-'+field).onclick=()=>{
+    const next=Training.nextStudy(current.title,state,field)
+    if(next){state=next;update(current.title)}
+  }
+}
+find('original').onclick=()=>select(current.title)
 function show(size){
   for(const button of sizes.querySelectorAll('button'))
     button.setAttribute('aria-pressed',String(button.value===String(size)))

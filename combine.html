@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>音组组合 · LetLetMe</title>
+<link rel="stylesheet" href="./fills/style.css?v=practice3">
+<link rel="stylesheet" href="./fills/practice.css?v=3">
+<main class="workshop">
+  <header><a href="./index.html">‹　返回首页</a><nav><a href="./groups.html">音组手法</a><a href="./fills.html">随机加花　›</a></nav></header>
+  <div class="heading">
+    <h1>音组组合</h1>
+    <div class="toggle" id="lengths" role="group" aria-label="练习长度">
+      <button value="2" aria-pressed="true">两拍</button><button value="4" aria-pressed="false">四拍</button>
+    </div>
+  </div>
+  <div id="forms" role="group" aria-label="重音分组"></div>
+  <section class="workpad" aria-label="编排音组">
+    <div class="strip" id="parts"></div>
+    <div class="toolbar">
+      <button id="mix" class="primary"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h3c4 0 6 10 10 10h3m-3-3 3 3-3 3M2 15h3c4 0 6-10 10-10h3m-3-3 3 3-3 3"/></svg>随机组合</button>
+      <button id="voice">换配器</button>
+      <button id="gap">加留白</button>
+      <button id="reset">恢复原版</button>
+    </div>
+    <div id="notice" role="status"></div>
+    <div class="caption"><h2 id="pattern"></h2><span id="start"></span></div>
+    <div id="staff" class="score"></div>
+    <div class="guide">
+      <span><b>R</b> 右手</span><span><b>L</b> 左手</span><span><b>K</b> 底鼓</span>
+      <span><b>B</b> 双手齐击</span><span><b>(RK) / (LK)</b> 手脚齐击</span>
+    </div>
+    <div id="legend"></div>
+  </section>
+  <p class="help">每格一个十六分音符。点手法选其他组合，灰色选项与相邻音组接手冲突。锁定后保留该组的手法、配器和留白。切换分组会重新编排。</p>
+</main>
+<script src="./fills/phrases.js?v=ad2ab6f"></script>
+<script src="./fills/generator.js?v=practice3"></script>
+<script src="./fills/score.js?v=practice3"></script>
+<script src="./fills/stickings.js?v=2"></script>
+<script src="./fills/training.js?v=3"></script>
+<script src="./fills/combine.js?v=3"></script>
+</html>
