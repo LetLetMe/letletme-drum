@@ -20,20 +20,30 @@ for(const size of [3,4,5,6,7,8]){
     counts[S.kind(code)]=(counts[S.kind(code)]||0)+1
     assert.ok(f.repeats>=2 && f.length<=4)
     assert.equal(f.events.length,f.length*4)
-    const last={},near={H:-1,S:0,T:1}
+    const hatHands=new Set()
     for(const [i,e] of f.events.entries()){
       assert.equal(e.tick,i*24)
       assert.equal(e.duration,24)
       const token=i<size*f.repeats?seq[i%size]:null
-      assert.equal(e.hits.map(h=>h.limb+h.key).join('+'),token?moves[token]:'',code)
+      const rebound=token==='R' && seq[(i+size-1)%size]==='B'
+      const expected=rebound?'RT':token?moves[token]:''
+      assert.equal(e.hits.map(h=>h.limb+h.key).join('+'),expected,code)
+      for(const h of e.hits) if(h.key==='H') hatHands.add(h.limb)
       assert.equal(e.accent,!!token && i%size===0)
-      for(const {limb,key} of e.hits){
-        const prev=last[limb]
-        if(prev && prev.i===i-1){
-          assert.ok(!prev.double,code+' 三连击 '+limb)
-          if(limb!=='K') assert.ok(Math.abs(near[key]-near[prev.key])<=1,code)
+    }
+    assert.ok(hatHands.size<=1,code+' 组内换手打踩镲')
+    // Test both uninterrupted practice and the printed line including its rest.
+    for(const cycle of [f.events.slice(0,size),f.events]){
+      for(const [i,e] of cycle.entries()){
+        const prev=cycle[(i+cycle.length-1)%cycle.length]
+        const before=cycle[(i+cycle.length-2)%cycle.length]
+        for(const {limb,key} of e.hits){
+          const last=prev.hits.find(h=>h.limb===limb)
+          if(!last) continue
+          assert.equal(key,last.key,code+' 连击换鼓 '+limb)
+          assert.ok(!e.accent,code+' 连击第二下撞上组首 '+limb)
+          assert.ok(!before.hits.some(h=>h.limb===limb),code+' 三连击 '+limb)
         }
-        last[limb]={i,key,double:prev?.i===i-1}
       }
     }
     for(const w of [249,283,338,744,986]){
