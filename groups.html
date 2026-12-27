@@ -81,7 +81,7 @@ main{max-width:1040px}
 <script src="./fills/phrases.js?v=ad2ab6f"></script>
 <script src="./fills/generator.js?v=ad2ab6f"></script>
 <script src="./fills/score.js?v=groups1"></script>
-<script src="./fills/stickings.js?v=1"></script>
+<script src="./fills/stickings.js?v=2"></script>
 <script>
 const {patterns,kind,tokens,study}=Stickings
 const find=id=>document.getElementById(id)
@@ -91,6 +91,20 @@ let current,printing=false
 function draw(){
   staff.innerHTML=FillScore.systems(current,staff.clientWidth,printing)
 }
+function tip(code){
+  if(kind(code)==='双手齐击'){
+    const cues=['B 时左手打军鼓，右手打高桶。']
+    if(code.includes('BR')) cues.push('B 后紧接的 R 留在高桶，借回弹轻打第二下。')
+    if(code.includes('BL')) cues.push('B 后紧接的 L 留在军鼓，第二下轻打。')
+    cues.push('其余单手音打军鼓。')
+    return cues.join('')
+  }
+  if(kind(code)==='手脚齐击'){
+    const hand=code.includes('(LK)')?'左手':'右手'
+    return '括号内只占一格。'+hand+'轻打踩镲，同时踩底鼓。其余手音打军鼓。'
+  }
+  return '左右手都打军鼓，K 单独踩底鼓。留意下一组的第一下落在哪一拍。'
+}
 function select(code){
   current=study(code)
   for(const button of choices.querySelectorAll('button'))
@@ -98,11 +112,7 @@ function select(code){
   find('name').innerHTML=color(code)
   const n=tokens(code).length
   find('count').textContent=n+' 音组 × '+current.repeats+' 遍'+(current.rest?' · 末尾休 '+current.rest+' 格':'')
-  find('tip').textContent={
-    '线性':'双手打军鼓，K 单独踩底鼓。留意下一组的第一下落在哪一拍。',
-    '双手齐击':'B 占一格，左手军鼓和右手高桶同时落下。单手音回到军鼓。',
-    '手脚齐击':'括号内只占一格。用标注的手轻打踩镲，同时踩底鼓。其余手音打军鼓。'
-  }[kind(code)]
+  find('tip').textContent=tip(code)
   draw()
 }
 function show(size){
