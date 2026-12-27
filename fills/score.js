@@ -30,7 +30,7 @@ const FillScore = (F => {
     }
     return out
   }
-  const depth={2:1,3:1,4:2,6:2,8:3}
+  const depth={1:0,2:1,3:1,4:2,6:2,8:3}
   const text=(x,y,t,cls)=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="middle">${t}</text>`
   const top=67, beamY=25, gap=10
 
@@ -108,7 +108,7 @@ const FillScore = (F => {
     return out
   }
 
-  function systems(f,available,print=false) {
+  function systems(f,available,print=false,landing=null) {
     // Break only between beats. Reserve enough space for parentheses and flags.
     const beats=f.words.map((word,i)=>{
       const points=f.events.filter(e=>e.beat===i)
@@ -116,37 +116,45 @@ const FillScore = (F => {
       return {i,points,min:Math.max(78,word.length*cell)}
     })
     const inset=49
+    const tail=landing?76:0
+    const division=f.events[0].n
+    const extra=f.group && division===6?16:0
     const lines=[[]]
     let used=inset
     const limit=print?900:Math.max(available,240)
     for (const b of beats) {
-      if (lines.at(-1).length && used+b.min>limit) {lines.push([]); used=inset}
+      if (lines.at(-1).length && used+b.min+(b===beats.at(-1)?tail:0)>limit) {lines.push([]); used=inset}
       lines.at(-1).push(b)
       used+=b.min
     }
     // Avoid a lone fourth beat on mobile where two equal systems fit.
     if (lines.length===2&&lines[0].length===3&&lines[1].length===1&&
-        inset+lines[0][2].min+lines[1][0].min<=limit) lines[1].unshift(lines[0].pop())
+        inset+lines[0][2].min+lines[1][0].min+tail<=limit) lines[1].unshift(lines[0].pop())
     return lines.map((row,j)=>{
       const min=row.reduce((sum,b)=>sum+b.min,0)
-      const width=print?900:Math.min(limit,Math.max(min+inset,row.length*395+inset))
+      const ending=j===lines.length-1?tail:0
+      const width=print?900:Math.max(min+inset+ending,Math.min(limit,row.length*395+inset+ending))
       const end=width-5
       let out=staff(1,end,top,gap)+line(1,top,1,top+40,1.6)
       for(const x of [10,17]) out+=line(x,top+10,x,top+30,3.8)
       if (!j) out+=text(34,top+18,'4','meter')+text(34,top+38,'4','meter')
       let x=j?25:inset
-      const first=row[0].i*4
-      const ribbon=f.group?bands(f.group,first,first+row.length*4,x,end):''
-      const free=end-x-min
+      const first=row[0].i*division
+      const ribbon=f.group?bands(f.group,first,first+row.length*division,x,end-ending):''
+      const free=end-x-min-ending
       for(const b of row) {
         const w=b.min+free/row.length
         if(x>inset) out+=line(x,top-4,x,top+44,.7,'#b0c2bf')
         out+=beat(b.points,x,w,f.start+b.i)
         x+=w
       }
+      if(ending){
+        out+='<g class="landing">'+line(x-2,top,x-2,top+40,1.1)+line(x+1,top,x+1,top+40,1.7)+
+          text(x+ending/2,10,'下一小节','span-label')+beat(landing,x+3,ending-3,1)+'</g>'
+      }
       if (j===lines.length-1) out+=line(end,top,end,top+40,1.8)
-      if(f.group) out=ribbon+'<g transform="translate(0 7) scale(1 .95)">'+out+'</g>'
-      return `<svg class="system" role="img" aria-label="${f.title}，第 ${f.start+row[0].i} 拍起，${row.length} 拍" viewBox="0 0 ${width} 146" width="${width}" height="146">${out}</svg>`
+      if(f.group) out=ribbon+'<g transform="translate(0 '+(7+extra)+') scale(1 .95)">'+out+'</g>'
+      return `<svg class="system" role="img" aria-label="${f.title}，第 ${f.start+row[0].i} 拍起，${row.length} 拍" viewBox="0 0 ${width} ${146+extra}" width="${width}" height="${146+extra}">${out}</svg>`
     }).join('')
   }
   return {legend,systems,notation}

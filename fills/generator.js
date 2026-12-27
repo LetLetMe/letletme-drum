@@ -377,10 +377,10 @@ const Fills = (book => {
     return [title,detail,f.group?coordination:'']
   }
 
-  function generate(rng=Math.random,previous=[]) {
+  function generate(rng=Math.random,previous=[],fixedGroup,prefer=()=>true) {
     const long=rng()<.5
     const lengths=[long?2:1,1,2,2,2,3,long?4:2,4,2,4]
-    const groupType=rng()<.5?8:10
+    const groupType=fixedGroup ?? (rng()<.5?8:10)
     const used=new Set(), recent=new Set(previous.map(rhythm))
     // Reserve the more constrained short phrases first.
     const result=[]
@@ -397,10 +397,11 @@ const Fills = (book => {
           f.score=score(f)
           candidates.push(f)
         }
-        if (candidates.some(f=>!recent.has(rhythm(f)))) break
+        if (candidates.some(f=>!recent.has(rhythm(f))&&prefer(f))) break
       }
       const fresh=candidates.filter(f=>!recent.has(rhythm(f)))
-      const list=fresh.length?fresh:candidates
+      const smooth=fresh.filter(prefer)
+      const list=smooth.length?smooth:fresh.length?fresh:candidates
       if (!list.length) throw Error('缺少有效乐句 '+type)
       const best=Math.max(...list.map(f=>f.score))
       const weights=list.map(f=>Math.exp((f.score-best)/6))

@@ -1,0 +1,93 @@
+header nav,.toolbar,.guide,.part-title,.part-foot,.caption,.toggle,.row-actions,#forms{display:flex;align-items:center}
+header nav{gap:24px}
+button:disabled,select:disabled{cursor:default;opacity:.52}
+button:disabled:hover{border-color:#c7d3ca}
+.workshop{max-width:1080px}
+.toggle{background:#e2e8df;padding:4px;border-radius:16px}
+.toggle button,#forms button{border:none;background:transparent;padding:0 22px;height:40px;border-radius:12px}
+.toggle button[aria-pressed=true],.primary{background:#164d47;color:white}
+.primary svg{color:#e2f79b}
+#forms{gap:8px;flex-wrap:wrap;margin-bottom:20px}
+#forms button{background:white;border:1px solid #d1dad3;font:600 15px ui-monospace,monospace;padding:0 17px}
+#forms button[aria-pressed=true]{background:#e2f79b;border-color:#164d47}
+#forms button:hover,.toggle button:hover{box-shadow:inset 0 0 0 1px #164d47}
+.workpad{background:white;border:1px solid #dfe2d9;padding:24px;border-radius:20px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.part{background:#f6f7f3;border-radius:14px;min-width:0;padding:10px 12px;border:1px solid #e0e6df}
+.part.locked{background:#eef6e4;border-color:#81a083}
+.part.locked select{opacity:1;color:#164d47}
+.part-title,.part-foot,.caption{justify-content:space-between;color:#496562;font-size:13px}
+.part-title{font-weight:650}
+.part button{font-size:13px;height:34px;padding:0 6px;background:none;border:0;border-radius:8px}
+.part button:enabled:hover,.row-actions button:hover{background:#e3eee7}
+.part button[aria-pressed=true]{background:#164d47;color:white}
+.part button[aria-pressed=true]:hover{background:#21665d}
+.part select{display:block;width:100%;padding:0 5px;height:46px;border:1px solid #c6d4ca;border-radius:9px;font:700 16px ui-monospace,monospace;color:#153834;background:white;margin:5px 0;cursor:pointer}
+.part select:focus-visible{outline:2px solid #ad421f}
+.toolbar{flex-wrap:wrap;gap:9px;margin-top:20px}
+.toolbar button{height:42px;font-size:15px;padding:0 18px}
+.toolbar .primary:hover{background:#21665d}
+#reset{margin-left:auto}
+#notice,.help{font-size:14px;color:#506965;line-height:1.7;margin:10px 0 18px}
+.help{margin:16px 6px}
+.caption{border-top:1px solid #dfe6df;padding-top:16px;font-size:14px}
+.caption h2{color:#164d47;font:700 20px ui-monospace,monospace}
+.workpad #staff{margin:8px auto 18px}
+.workpad .system{margin:auto}
+.guide{gap:6px 20px;flex-wrap:wrap;padding-top:14px;border-top:1px solid #dfe6df;font-size:13px;color:#43645c}
+.guide b{color:#ad421f;font:700 14px ui-monospace,monospace}
+.workpad #legend,#practice #legend{margin:10px 0 0;padding:0}
+#practice #legend span{font-size:12px}
+#practice #legend svg{width:25px}
+#practice .toolbar{margin:12px 0 4px}
+#practice .toolbar button{font-size:14px;padding:0 14px}
+#practice #state{color:#21665d;font-size:14px;margin-top:8px}
+.row-actions{margin-top:6px;gap:5px;flex-wrap:wrap}
+.row-actions button{border-radius:8px;font-size:13px;height:34px;padding:0 9px}
+.return-control{display:flex;gap:7px;align-items:center;min-height:36px;font-size:14px;color:#164d47;font-weight:600;cursor:pointer}
+.return-control input{width:18px;height:18px;accent-color:#164d47;margin:0}
+.landing .span-label{font-size:10px}
+#sheet .changed{color:#ad421f}
+@media screen and (max-width:1000px){
+ .row-actions{margin:0}
+ .workpad{padding:15px}
+ .strip{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+ .part{padding:7px}
+}
+@media screen and (max-width:660px){
+ header nav{gap:14px}
+ .toggle button{padding:0 15px;height:36px}
+ #forms{gap:6px;margin:12px 0}
+ #forms button{padding:0 10px;font-size:13px;height:36px}
+ .workpad{padding:12px 9px}
+ .strip{gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .part{padding:4px 7px}
+ .part:last-child:nth-child(odd){grid-column:1/-1}
+ .part:last-child:nth-child(odd) select{margin:0}
+ .part-title,.part-foot,.part button{font-size:12px}
+ .part select{height:40px;margin:1px 0;font-size:15px}
+ .toolbar{gap:6px;margin-top:12px}
+ .toolbar button,#practice .toolbar button{height:40px;padding:0 10px;font-size:13px}
+ .toolbar button svg{display:none}
+ .guide{gap:4px 10px;font-size:12px}
+ #notice,.help,#practice #state{font-size:13px}
+ #notice{margin:7px 0 12px}
+ .row-actions button{height:35px;padding:0 8px}
+ .return-control{font-size:13px}
+ .heading:has(.return-control){align-items:center}
+ .heading:has(.return-control) .return-control{order:3;width:100%}
+}
+@media screen and (max-width:370px){
+ .toolbar button,#practice .toolbar button{padding:0 7px}
+ #reset{margin-left:0}
+ .part select{font-size:13px;padding:0 2px}
+}
+@media print{
+ .toggle,#forms,.toolbar,.part button,#notice,.help,.row-actions,.return-control{display:none}
+ .workpad{border:0;padding:0}
+ .strip{grid-template-columns:repeat(auto-fit,minmax(126px,1fr))}
+ .part{padding:2px}
+ .part select{appearance:none;border:0;font-size:12px}
+ .caption{margin-top:12px}
+ #practice .system,.workpad .system{height:auto}
+}
