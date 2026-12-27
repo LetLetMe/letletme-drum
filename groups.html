@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>音组手法 · LetLetMe</title>
+<link rel="stylesheet" href="./fills/style.css?v=ad2ab6f">
+<style>
+main{max-width:1040px}
+.intro{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:25px 0 20px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#43645c}
+.key b,.code{font-family:ui-monospace,monospace;font-weight:700;color:#164d47}
+.key .both,em{color:#ad421f;font-style:normal}
+#sizes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:5px;background:#e5e9df;border-radius:16px}
+#sizes button{background:transparent;justify-content:center;border:none;border-radius:12px;height:44px;padding:0}
+#sizes [aria-pressed=true],#sizes button:hover{background:#164d47;color:white}
+#choices{display:grid;gap:12px;margin:22px 0}
+.family{display:flex;align-items:baseline;gap:10px}
+.family h2{font-size:15px;flex:0 0 78px;color:#43645c}
+.options{display:flex;flex-wrap:wrap;gap:8px}
+.code{letter-spacing:.055em;font-size:17px;padding:0 16px;height:42px;justify-content:center;border-radius:10px;display:inline-block}
+.code[aria-pressed=true]{border-color:#164d47;background:#e2f79b;box-shadow:inset 0 0 0 1px #164d47}
+#practice{background:white;border:1px solid #dfe2d9;border-radius:20px;padding:22px 26px;break-inside:avoid}
+.summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+#name{font:700 30px/1.2 ui-monospace,monospace;letter-spacing:.07em}
+#count{font-size:14px;color:#21665d}
+#another{height:40px;font-size:14px;padding:0 16px}
+#staff{margin:16px auto}
+#staff svg{margin:auto}
+.hint{border-top:1px solid #e0e7e1;padding-top:14px;color:#43645c;font-size:14px;line-height:1.7}
+#tip{color:#172c2e;font-weight:600}
+@media(max-width:660px){
+ main{width:94%}
+ .intro{gap:8px;margin:12px 0}
+ .key{gap:4px 12px;font-size:13px}
+ #sizes{gap:2px;padding:3px;border-radius:12px}
+ #sizes button{height:40px;font-size:14px;border-radius:10px}
+ #choices{gap:10px;margin:14px 2px}
+ .family{gap:5px}
+ .family h2{font-size:13px;flex-basis:56px}
+ .options{gap:5px}
+ .code{font-size:15px;height:38px;padding:0 10px;letter-spacing:.025em}
+ #practice{padding:14px 10px}
+ #name{font-size:23px}
+ #staff{margin:10px auto}
+ #count,.hint{font-size:13px}
+ #another{height:36px;padding:0 10px}
+}
+@media(max-width:380px){
+ .key{gap:4px 9px;font-size:12px}
+ #sizes button{font-size:13px}
+ .code{font-size:14px;padding:0 8px}
+}
+@media print{
+ #another,#sizes,#choices{display:none}
+ #practice{border:none;padding:0}
+}
+</style>
+<main>
+  <header><a href="./index.html">‹　返回首页</a><a href="./fills.html">随机加花　›</a></header>
+  <div class="intro">
+    <h1>音组手法</h1>
+    <div class="key">
+      <span><b>R</b> 右手</span><span><b>L</b> 左手</span><span><b>K</b> 底鼓</span>
+      <span><b class="both">B</b> 双手齐击</span><span><b class="both">(RK) / (LK)</b> 手脚齐击</span>
+    </div>
+  </div>
+  <div id="sizes" role="group" aria-label="音组长度"></div>
+  <div id="choices" aria-label="选择手法"></div>
+  <section id="practice" aria-label="练习谱">
+    <div class="summary">
+      <div aria-live="polite"><h2 id="name"></h2><div id="count"></div></div>
+      <button id="another">换一条</button>
+    </div>
+    <div id="staff"></div>
+    <div class="hint">
+      <div id="tip"></div>
+      每格一个十六分音符，只强调组首。绿色横线标出音组，谱下的数字标出拍子。
+    </div>
+  </section>
+</main>
+<script src="./fills/phrases.js?v=ad2ab6f"></script>
+<script src="./fills/generator.js?v=ad2ab6f"></script>
+<script src="./fills/score.js?v=groups1"></script>
+<script src="./fills/stickings.js?v=1"></script>
+<script>
+const {patterns,kind,tokens,study}=Stickings
+const find=id=>document.getElementById(id)
+const sizes=find('sizes'),choices=find('choices'),staff=find('staff')
+const color=code=>tokens(code).map(t=>t.length>1||t==='B'?'<em>'+t+'</em>':t).join('')
+let current,printing=false
+function draw(){
+  staff.innerHTML=FillScore.systems(current,staff.clientWidth,printing)
+}
+function select(code){
+  current=study(code)
+  for(const button of choices.querySelectorAll('button'))
+    button.setAttribute('aria-pressed',String(button.value===code))
+  find('name').innerHTML=color(code)
+  const n=tokens(code).length
+  find('count').textContent=n+' 音组 × '+current.repeats+' 遍'+(current.rest?' · 末尾休 '+current.rest+' 格':'')
+  find('tip').textContent={
+    '线性':'双手打军鼓，K 单独踩底鼓。留意下一组的第一下落在哪一拍。',
+    '双手齐击':'B 占一格，左手军鼓和右手高桶同时落下。单手音回到军鼓。',
+    '手脚齐击':'括号内只占一格。用标注的手轻打踩镲，同时踩底鼓。其余手音打军鼓。'
+  }[kind(code)]
+  draw()
+}
+function show(size){
+  for(const button of sizes.querySelectorAll('button'))
+    button.setAttribute('aria-pressed',String(button.value===String(size)))
+  choices.innerHTML=['线性','双手齐击','手脚齐击'].map(type=>{
+    const list=patterns[size].filter(code=>kind(code)===type)
+    const buttons=list.map(code=>'<button class="code" value="'+code+'" aria-label="'+code+'">'+color(code)+'</button>')
+    return '<div class="family"><h2>'+type+'</h2><div class="options">'+buttons.join('')+'</div></div>'
+  }).join('')
+  select(patterns[size][0])
+}
+sizes.innerHTML=Object.keys(patterns).map(n=>'<button value="'+n+'">'+n+' 音组</button>').join('')
+sizes.onclick=e=>{const b=e.target.closest('button');if(b)show(b.value)}
+choices.onclick=e=>{const b=e.target.closest('button');if(b)select(b.value)}
+find('another').onclick=()=>{
+  const pool=patterns[tokens(current.title).length].filter(code=>code!==current.title)
+  select(pool[Math.floor(Math.random()*pool.length)])
+}
+show(4)
+let width=staff.clientWidth
+new ResizeObserver(([entry])=>{
+  if(width!==entry.contentRect.width){width=entry.contentRect.width;draw()}
+}).observe(staff)
+window.addEventListener('beforeprint',()=>{printing=true;draw()})
+window.addEventListener('afterprint',()=>{printing=false;draw()})
+</script>
+</html>
