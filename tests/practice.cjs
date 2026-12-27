@@ -18,7 +18,7 @@ for(const entry of ['index.html','combine.html','groups.html','fills.html']){
 }
 let seed=18321
 const rng=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32
-let studies=0,combinations=0,variations=0,landings=0,delayed=0,swaps=0
+let splits=0,studies=0,combinations=0,variations=0,landings=0,delayed=0,swaps=0
 function verify(f,extra=null,width=300){
   assert.equal(f.events.length>0,true)
   let time=0
@@ -41,21 +41,51 @@ function verify(f,extra=null,width=300){
 }
 for(const code of Object.values(S.patterns).flat()){
   const tokens=S.tokens(code)
+  // Exercise every valid accent placement, including the wrap back from the last cell.
+  for(let a=0;a<tokens.length;a++){
+    const plain=T.study(code,4,a,0),g=T.study(code,4,a,T.splitVoice)
+    if(!plain){assert.equal(g,null);continue}
+    assert.ok(g,code+' '+a)
+    assert.equal(g.splitCount,g.repeats)
+    assert.equal(g.length,plain.length)
+    assert.equal(g.group,plain.group)
+    assert.ok(T.safe(g.events.filter(e=>e.hits.length)))
+    for(const e of plain.events){
+      const pair=g.events.filter(p=>p.tick>=e.tick&&p.tick<e.tick+24)
+      if(!e.accent){assert.deepEqual(pair,[e]);continue}
+      assert.deepEqual(pair.map(p=>[p.tick,p.duration,p.accent]),[[e.tick,12,true],[e.tick+12,12,false]])
+      assert.deepEqual(pair[0].hits,e.hits)
+      assert.equal(pair[1].hits.length,1)
+      assert.match(pair[1].hits[0].limb,/^[LR]$/)
+    }
+    for(const width of [290,900]){
+      const svg=Score.systems(g,width,width===900)
+      assert.equal((svg.match(/data-beams="3"/g)||[]).length,2*g.repeats)
+      assert.equal((svg.match(/class="accent"/g)||[]).length,g.repeats)
+      assert.equal((svg.match(/ 37L[^"]+ 37"/g)||[]).length,g.repeats)
+      assert.doesNotMatch(svg,/data-tuplet/)
+    }
+    verify(g)
+    splits++
+  }
   for(const division of [4,6,8]){
     let state={division,voice:0,accent:0}
-    for(let v=0;v<5;v++){
+    for(let v=0;v<T.voices.length;v++){
       const f=T.study(code,division,state.accent,state.voice)
       assert.ok(f,code)
-      verify(f,null,[250,340,670,932,300][v])
+      verify(f,null,[250,340,670,932,300,390][v])
       assert.equal(f.events.filter(e=>e.accent).length,f.repeats)
       const played=f.events.filter(e=>e.hits.length)
       assert.ok(T.safe(played))
-      assert.deepEqual(played.map(e=>e.label||e.hits.map(h=>h.limb).join('')),Array(f.repeats).fill(tokens).flat().map(s=>s.replace(/[()]/g,'')))
+      assert.deepEqual(played.filter(e=>e.tick%(96/division)===0).map(e=>e.label||e.hits.map(h=>h.limb).join('')),Array(f.repeats).fill(tokens).flat().map(s=>s.replace(/[()]/g,'')))
       for(const key of ['voice','accent','division']){
         const next=T.nextStudy(code,state,key)
         assert.ok(next,code+' '+key)
         assert.notEqual(next[key],state[key])
-        for(const other of Object.keys(state))if(other!==key)assert.equal(next[other],state[other])
+        for(const other of Object.keys(state))if(other!==key){
+          const resetsVoice=key==='division'&&other==='voice'&&state.voice===T.splitVoice
+          assert.equal(next[other],resetsVoice?0:state[other])
+        }
       }
       state=T.nextStudy(code,T.nextStudy(code,state,'voice'),'accent')
       studies++
@@ -79,6 +109,18 @@ for(const [beats,forms] of Object.entries(T.forms))for(const form of forms){
         assert.equal(T.safe(T.build(edited).events),available.includes(code),form+code)
       }
     }
+    let changed=original
+    const visited=new Set()
+    for(let v=0;v<T.voices.length;v++){
+      changed=T.revoice(changed)
+      const voiced=T.build(changed)
+      assert.ok(T.safe(voiced.events))
+      const indices=changed.flatMap((p,i)=>p.voice===T.splitVoice?[i]:[])
+      assert.equal(voiced.splitCount||0,indices.length)
+      indices.forEach(i=>visited.add(i))
+      verify(voiced)
+    }
+    assert.equal(visited.size,original.length)
     const locked=round%form.length
     const parts=T.pause(T.revoice(original),rng)
     parts[locked].locked=true
@@ -134,4 +176,4 @@ for(let run=0;run<60;run++){
   previous=rows
 }
 assert.ok(delayed>0&&delayed<landings)
-console.log({studies,combinations,variations,swaps,landings,delayed})
+console.log({splits,studies,combinations,variations,swaps,landings,delayed})
