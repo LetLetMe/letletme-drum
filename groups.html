@@ -89,9 +89,9 @@ main{max-width:1040px}
 </main>
 <script src="./fills/phrases.js?v=ad2ab6f"></script>
 <script src="./fills/generator.js?v=practice3"></script>
-<script src="./fills/score.js?v=practice3"></script>
+<script src="./fills/score.js?v=accent32"></script>
 <script src="./fills/stickings.js?v=2"></script>
-<script src="./fills/training.js?v=3"></script>
+<script src="./fills/training.js?v=accent32"></script>
 <script>
 const {patterns,kind,tokens}=Stickings
 const find=id=>document.getElementById(id)
@@ -123,11 +123,12 @@ function update(code){
   const n=tokens(code).length
   find('count').textContent=n+' 音组 × '+current.repeats+' 遍'+(current.rest?' · 末尾休 '+current.rest+' 格':'')
   const names={4:'十六分',6:'六连音',8:'三十二分'}
-  const kit=kind(code)==='手脚齐击'&&voice?'高桶与踩镲':Training.voices[voice]
+  const kit=kind(code)==='手脚齐击'&&voice&&!current.splitCount?'高桶与踩镲':Training.voices[voice]
   find('state').textContent=kit+'　·　每组第 '+(accent+1)+' 格重音　·　'+names[division]
   find('tip').textContent=!voice?tip(code):
     kind(code)==='手脚齐击'?'括号内的手打踩镲并同时踩底鼓。该手的其他击打留在军鼓，另一只手打高桶。':
     (kind(code)==='双手齐击'?'B 时左手打靠左的鼓，右手打靠右的鼓。':'')+'按谱面位置移鼓，同手双击留在同一鼓面。'
+  if(current.splitCount)find('tip').textContent='重音格拆成两下三十二分，前重后轻。按谱下的手法标记衔接，其他格不变。'
   draw()
 }
 function select(code){
