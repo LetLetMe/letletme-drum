@@ -2,7 +2,8 @@
 const Training = ((S,F)=>{
   const forms={2:['332','323','233','53','35','44'],4:['5533','556','664','33334','3436','5353','4444']}
   const library={...S.patterns,2:['RL','LR','RK','LK','KR','KL']}
-  const voices=['原位','高桶','军鼓与中桶','双桶','中桶与落地桶']
+  const voices=['原位','高桶','32分重音','军鼓与中桶','双桶','中桶与落地桶']
+  const splitVoice=voices.indexOf('32分重音')
   const shuffle=(a,rng)=>{
     const list=[...a]
     for(let i=list.length-1;i>0;i--){
@@ -20,10 +21,10 @@ const Training = ((S,F)=>{
   function size(part){return strokes(part.code).length}
   // Map both notes of a rebound together. Never move a hat or kick.
   function voiceHit(h,v,hatHand){
-    if(h.key==='H'||h.key==='K'||!v) return {...h}
+    if(h.key==='H'||h.key==='K'||!v||v===splitVoice) return {...h}
     // Keep the travelling hand near the hat, even at 32nd-note speed.
     if(hatHand)return {limb:h.limb,key:h.limb===hatHand?'S':'T'}
-    const pair=['','TM','SM','TM','MF'][v]
+    const pair=['','TM','','SM','TM','MF'][v]
     const right=v===1?h.key==='T':h.limb==='R'
     return {limb:h.limb,key:pair[right?1:0]}
   }
@@ -44,9 +45,11 @@ const Training = ((S,F)=>{
     const used=events.length
     while(events.length%division) add([],false)
     const length=events.length/division
-    return {title:'音组组合',length,start:5-length,group:parts.map(size).join(''),
+    const f={title:'音组组合',length,start:5-length,group:parts.map(size).join(''),
       words:Array.from({length},(_,i)=>events.slice(i*division,(i+1)*division).map(e=>!e.hits.length?'.':e.accent?'R':'r').join('')),
       events,rest:events.length-used}
+    if(division===4&&parts.some(p=>p.voice===splitVoice))return accent32(f,parts)
+    return f
   }
   const reach={H:-1,S:0,T:1,M:2,F:3}
   // Check the last-to-first transition too, without relying on trailing padding.
@@ -58,21 +61,53 @@ const Training = ((S,F)=>{
         const last=prev.hits.find(p=>p.limb===h.limb)
         const earlier=before.hits.find(p=>p.limb===h.limb)
         if(last&&(earlier||last.key!==h.key||e.accent))return false
-        if(earlier && e.duration<=16 && h.limb!=='K' &&
-          Math.abs(reach[earlier.key]-reach[h.key])>(e.duration===12?1:2))return false
+        const interval=prev.duration+before.duration
+        if(earlier && interval<48 && h.limb!=='K' &&
+          Math.abs(reach[earlier.key]-reach[h.key])>(interval<=24?1:interval<=32?2:3))return false
       }
     }
     return true
   }
+  // One sixteenth becomes a strong 32nd and a quiet reply. The original
+  // downstroke (including any simultaneous hits) and all other slots stay put.
+  function accent32(f,parts){
+    const notes=f.events,cycle=notes.length-f.rest
+    let splitCount=0,group=0
+    const events=notes.flatMap((e,i)=>{
+      if(!e.accent||parts[group++].voice!==splitVoice)return [e]
+      const next=notes[(i+1)%cycle],after=notes[(i+2)%cycle]
+      const hand=(note,limb)=>note.hits.find(h=>h.limb===limb)
+      const replies=[]
+      for(const limb of ['R','L']){
+        const first=hand(e,limb),second=hand(next,limb)
+        // Never turn an existing double into a triple or accent a rebound.
+        if(second&&(first||hand(after,limb)||next.accent))continue
+        const key=first?.key||second?.key||'S'
+        if(!'STMF'.includes(key))continue
+        replies.push({limb,key,cost:first?1:second?2:0})
+      }
+      if(!replies.length)return [e]
+      const {limb,key}=replies.sort((a,b)=>a.cost-b.cost)[0]
+      splitCount++
+      return [{...e,n:8,duration:12},
+        {tick:e.tick+12,beat:e.beat,n:8,duration:12,hits:[{limb,key}],accent:false}]
+    })
+    return {...f,events,splitCount}
+  }
   const sound=f=>f.events.map(e=>e.hits.map(h=>h.key).join('')).join('|')
   function study(code,division=4,accent=0,voice=0){
+    if(voice===splitVoice&&division!==4)return null
     const part={...block(code),voice}
     const repeats=Math.floor(16/size(part))
     const f=build(Array(repeats).fill(part),division,accent)
     f.title=code
     f.start=1
     f.repeats=repeats
-    return safe(f.events.slice(0,size(part)))?f:null
+    if(voice===splitVoice&&f.splitCount!==repeats)return null
+    // Check the original join too, so the extra stroke cannot hide a bad accent.
+    const cycle=f.events.slice(0,size(part)+(f.splitCount?1:0))
+    if(f.splitCount&&!safe(cycle.filter(e=>e.tick%24===0).map(e=>({...e,duration:24}))))return null
+    return safe(cycle)?f:null
   }
   function nextStudy(code,state,field){
     const ranges={division:[4,6,8],voice:voices.map((_,i)=>i),accent:S.tokens(code).map((_,i)=>i)}
@@ -81,6 +116,7 @@ const Training = ((S,F)=>{
     const original=render(state)
     for(let i=1;i<list.length;i++){
       const next={...state,[field]:list[(start+i)%list.length]}
+      if(field==='division'&&next.voice===splitVoice)next.voice=0
       const f=render(next)
       if(f && (field!=='voice'||sound(f)!==sound(original)))return next
     }
@@ -122,8 +158,11 @@ const Training = ((S,F)=>{
     return parts.map((p,index)=>{
       if(p.locked)return p
       const orig=sound(build([p]))
-      for(let i=1;i<voices.length;i++){
-        const changed={...p,voice:(p.voice+i+(p.voice===0?index%3:0))%voices.length}
+      // Stagger the palette across groups, but let every group visit every voice.
+      const order=[0,...voices.slice(1).map((_,i)=>1+(i+index%3)%(voices.length-1))]
+      const start=order.indexOf(p.voice)
+      for(let i=1;i<order.length;i++){
+        const changed={...p,voice:order[(start+i)%order.length]}
         if(sound(build([changed]))!==orig)return changed
       }
       return p
@@ -249,7 +288,7 @@ const Training = ((S,F)=>{
     if(instant)return [event(0,[hand,kickReady?foot:null].filter(Boolean))]
     return [event(0,[]),event(48,[hand||hands[0],foot])]
   }
-  return {forms,library,voices,awkward,block,size,build,safe,study,nextStudy,choices,combine,revoice,pause,batch,replace,variation,landing}
+  return {forms,library,voices,splitVoice,awkward,block,size,build,safe,study,nextStudy,choices,combine,revoice,pause,batch,replace,variation,landing}
 })(typeof module==='undefined'?Stickings:require('./stickings.js'),
    typeof module==='undefined'?Fills:require('./generator.js'))
 if(typeof module!=='undefined')module.exports=Training

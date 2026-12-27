@@ -12,11 +12,12 @@ function card(p,i){
     `<option ${code===p.code?'selected':''} ${valid.includes(code)?'':'disabled'}>${code}</option>`).join('')
   const label='第 '+(i+1)+' 组'
   const disabled=p.locked?'disabled':''
+  const detail=[p.voice===Training.splitVoice?'32分重音':'',p.gap?'尾休 '+p.gap+' 格':''].filter(Boolean)
   return `<div class="part ${p.locked?'locked':''}" data-index="${i}">
     <div class="part-title"><span>${String(i+1).padStart(2,'0')}　${n} 格</span>
       <button class="lock" aria-label="锁定${label}" aria-pressed="${p.locked}">${p.locked?'已锁定':'锁定'}</button></div>
     <select aria-label="${label}手法" ${disabled}>${options}</select>
-    <div class="part-foot"><span>${p.gap?'尾休 '+p.gap+' 格':Stickings.kind(p.code)}</span>
+    <div class="part-foot"><span>${detail.join(' · ')||Stickings.kind(p.code)}</span>
     <button class="reroll" aria-label="更换${label}" ${disabled||valid.length===1?'disabled':''}>↻ 更换</button></div>
   </div>`
 }
@@ -80,7 +81,9 @@ byId('voice').onclick=()=>{
   const next=Training.revoice(parts)
   const changed=next.some((p,i)=>p!==parts[i])
   parts=next
-  render(changed?'手法和重音保持不变。B 的左右手分别打靠左、靠右的鼓。':'当前没有可移动的手音。')
+  const split=parts.flatMap((p,i)=>p.voice===Training.splitVoice?[i+1]:[])
+  render(split.length?'第 '+split.join('、')+' 组用 32分重音，组首一格打两下，前重后轻。':
+    changed?'手法和重音保持不变。B 的左右手分别打靠左、靠右的鼓。':'当前没有可移动的手音。')
 }
 byId('gap').onclick=()=>{
   const next=Training.pause(parts)

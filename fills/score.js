@@ -42,7 +42,8 @@ const FillScore = (F => {
       let span=1
       if (!e.hits.length && [4,8].includes(e.n)) {
         for (let size=e.n/2;size>=2;size/=2) {
-          if (i%size===0 && events.slice(i,i+size).every(p=>!p.hits.length)) {
+          if (e.tick%(size*e.duration)===0 && i+size<=events.length &&
+              events.slice(i,i+size).every(p=>!p.hits.length&&p.n===e.n)) {
             span=size
             break
           }
@@ -54,12 +55,13 @@ const FillScore = (F => {
     return out
   }
   function beat(events,left,width,count) {
-    const n=events.length, unit=width/n
+    // Count time, not events: two 32nds can share one sixteenth slot.
+    const n=events[0].n
     const points=notation(events).map(e=>{
-      const x=left+unit*(e.slot+.5)
+      const x=left+width*((e.tick%96)+48/e.n)/96
       return {...e,x,stem:x+(cymbal(e.hits[0]?.key)?4:5)}
     })
-    let out=text(left+unit*.5,141,count,'count')
+    let out=text(points[0].x,141,count,'count')
     if(n===3||n===6) {
       const from=points[0].x-4,to=points.at(-1).x+5,c=(from+to)/2
       out+=`<g data-tuplet="${n}">${line(from,11,from,6)+line(from,6,c-9,6)+
@@ -77,7 +79,7 @@ const FillScore = (F => {
         const before=points[i-1]?.hits.length,after=points[i+1]?.hits.length
         for(let level=0;level<beams;level++) {
           const y=beamY+level*(cymbal(hits[0].key)&&!before&&!after?5:6)
-          if(after) out+=line(stem-.7,y,points[i+1].stem+.7,y,3.8)
+          if(after && points[i+1].beams>level) out+=line(stem-.7,y,points[i+1].stem+.7,y,3.8)
           else if(!before) out+=`<path d="M${stem} ${y-1}q12 7 6 16q1-8-6-11Z" fill="currentColor"/>`
         }
         if(e.accent) out+=`<path class="accent" d="M${x-6} 13l13 3.5-13 3.5" stroke="currentColor" stroke-width="1.8" fill="none"/>`
@@ -112,12 +114,12 @@ const FillScore = (F => {
     // Break only between beats. Reserve enough space for parentheses and flags.
     const beats=f.words.map((word,i)=>{
       const points=f.events.filter(e=>e.beat===i)
-      const cell=f.group||points.some(e=>e.hits.length>=3)?29:25
+      const cell=f.splitCount?47:f.group||points.some(e=>e.hits.length>=3)?29:25
       return {i,points,min:Math.max(78,word.length*cell)}
     })
     const inset=49
     const tail=landing?76:0
-    const division=f.events[0].n
+    const division=f.words[0].length
     const extra=f.group && division===6?16:0
     const lines=[[]]
     let used=inset
