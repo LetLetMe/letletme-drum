@@ -81,7 +81,7 @@ const FillScore = (F => {
           else if(!before) out+=`<path d="M${stem} ${y-1}q12 7 6 16q1-8-6-11Z" fill="currentColor"/>`
         }
         if(e.accent) out+=`<path class="accent" d="M${x-6} 13l13 3.5-13 3.5" stroke="currentColor" stroke-width="1.8" fill="none"/>`
-        const sticking=text(x,124,hits.map(h=>h.limb).join(''),'limb')
+        const sticking=text(x,124,e.label ?? hits.map(h=>h.limb).join(''),'limb')
         out+=hits.length>1?'<g class="unison">'+sticking+'</g>':sticking
       }
       out+='</g>'
